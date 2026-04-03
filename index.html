@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Will You Forgive Me? 🥺</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --pink: #ff6eb4;
+      --red: #e83e70;
+      --light: #fff0f5;
+      --border: #ffd6eb;
+      --text-sub: #b05070;
+    }
+ 
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+ 
+    body {
+      background: var(--light);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    /* Floating hearts */
+    .hearts-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .hf {
+      position: absolute;
+      animation: floatUp linear infinite;
+      opacity: 0.13;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.13; }
+      90%  { opacity: 0.08; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+ 
+    /* Card — fluid sizing with clamp() */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: white;
+      border-radius: clamp(20px, 5vw, 32px);
+      padding: clamp(28px, 7vw, 52px) clamp(22px, 7vw, 52px) clamp(24px, 6vw, 44px);
+      width: min(480px, 92vw);
+      box-shadow: 0 10px 60px rgba(255,100,160,0.18), 0 2px 12px rgba(0,0,0,0.05);
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+ 
+    .bear {
+      font-size: clamp(3rem, 13vw, 4.5rem);
+      display: block;
+      margin-bottom: clamp(8px, 2vw, 12px);
+      animation: wobble 2.5s ease-in-out infinite;
+      line-height: 1;
+    }
+    @keyframes wobble {
+      0%,100% { transform: rotate(-6deg); }
+      50%      { transform: rotate(6deg); }
+    }
+ 
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.55rem, 6.5vw, 2.6rem);
+      color: var(--red);
+      margin-bottom: clamp(6px, 1.5vw, 10px);
+      line-height: 1.2;
+    }
+ 
+    .sub {
+      color: var(--text-sub);
+      font-size: clamp(0.82rem, 3.5vw, 1.05rem);
+      font-weight: 700;
+      margin-bottom: clamp(22px, 6vw, 36px);
+    }
+ 
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 4vw, 20px);
+      flex-wrap: nowrap;
+    }
+ 
+    /* YES */
+    #btnYes {
+      background: linear-gradient(135deg, var(--pink), var(--red));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 4.5vw, 1.35rem);
+      padding: clamp(11px, 3vw, 16px) clamp(26px, 8vw, 48px);
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(232,62,112,0.36);
+      transition: transform 0.15s, box-shadow 0.15s, font-size 0.35s ease, padding 0.35s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    #btnYes:active { transform: scale(0.97); }
+ 
+    /* NO */
+    #btnNo {
+      background: white;
+      color: #5a2a3a;
+      border: 2px solid #f5c0d8;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.82rem, 3.5vw, 1.05rem);
+      padding: clamp(9px, 2.5vw, 14px) clamp(18px, 5.5vw, 36px);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s, opacity 0.2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    #btnNo:active { background: var(--light); }
+ 
+    /* Modal */
+    .modal-outer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    /* On wider screens center it */
+    @media (min-width: 500px) {
+      .modal-outer { align-items: center; padding: 16px; }
+      .modal-box { border-radius: clamp(16px, 4vw, 24px) !important; }
+    }
+    .modal-outer.show { display: flex; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+ 
+    .modal-box {
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: clamp(18px, 5vw, 28px) clamp(16px, 5vw, 30px) clamp(24px, 6vw, 30px);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      animation: sheetUp 0.35s cubic-bezier(0.17,0.67,0.35,1.2);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    @keyframes sheetUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+ 
+    /* drag handle */
+    .handle {
+      width: 40px;
+      height: 4px;
+      background: #e0d0d8;
+      border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+ 
+    .modal-box img {
+      width: 100%;
+      max-height: 48vw;
+      object-fit: cover;
+      border-radius: clamp(10px, 3vw, 14px);
+      margin-bottom: clamp(10px, 3vw, 14px);
+      display: block;
+    }
+ 
+    .modal-msg {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.05rem, 4.5vw, 1.6rem);
+      color: var(--red);
+      margin-bottom: clamp(12px, 3vw, 16px);
+      line-height: 1.3;
+    }
+ 
+    .modal-close {
+      background: #f0f0f0;
+      color: #555;
+      border: none;
+      border-radius: 50px;
+      padding: clamp(10px, 2.5vw, 12px) clamp(22px, 6vw, 30px);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+      max-width: 280px;
+    }
+    .modal-close:active { background: #e0e0e0; }
+ 
+    /* Success */
+    .success-wrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(150deg, #ffe0ef, #ffd6f7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: clamp(12px, 3vw, 18px);
+      padding: 24px;
+      text-align: center;
+    }
+    .success-wrap.show { display: flex; animation: fadeIn 0.4s ease; }
+ 
+    .success-gif {
+      width: min(260px, 74vw);
+      border-radius: clamp(14px, 4vw, 20px);
+      animation: popIn 0.5s cubic-bezier(0.17,0.67,0.35,1.5);
+    }
+    @keyframes popIn { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+ 
+    .success-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.8rem, 7.5vw, 2.6rem);
+      color: var(--red);
+      line-height: 1.2;
+      animation: fadeSlideUp 0.5s 0.2s both;
+    }
+    .success-sub {
+      font-size: clamp(0.88rem, 3.5vw, 1.1rem);
+      color: var(--text-sub);
+      font-weight: 700;
+      animation: fadeSlideUp 0.5s 0.35s both;
+      max-width: 300px;
+    }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+ 
+    /* Confetti */
+    .conf {
+      position: fixed;
+      pointer-events: none;
+      animation: confFall linear forwards;
+      z-index: 300;
+    }
+    @keyframes confFall {
+      0%   { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg) translateX(var(--dx)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+ 
+<div class="hearts-bg" id="heartsBg"></div>
+ 
+<div class="card">
+  <span class="bear">🐻</span>
+  <h1>Will you forgive me?</h1>
+  <p class="sub">I'm really sorry, I promise I mean it 💕</p>
+  <div class="btn-row">
+    <button id="btnYes" onclick="onYes()">Yes 💖</button>
+    <button id="btnNo"  onclick="onNo()">No 😤</button>
+  </div>
+</div>
+ 
+<div class="modal-outer" id="noModal">
+  <div class="modal-box">
+    <div class="handle"></div>
+    <img id="noGif" src="" alt="pleading gif">
+    <div class="modal-msg" id="noMsg"></div>
+    <button class="modal-close" onclick="closeModal()">Let me think about it…</button>
+  </div>
+</div>
+ 
+<div class="success-wrap" id="successWrap">
+  <img class="success-gif" src="https://media.giphy.com/media/l0MYJnJQ4EiYLxvQ4/giphy.gif" alt="yay">
+  <div class="success-title">You said yes! 🥳</div>
+  <div class="success-sub">You have no idea how happy you just made me 💗</div>
+</div>
+ 
+<script>
+  // Floating hearts
+  const hb = document.getElementById('heartsBg');
+  const chars = ['💕','💗','💖','🩷','❤️','💝','✨','🌸'];
+  const mobile = window.innerWidth < 500;
+  for (let i = 0; i < (mobile ? 16 : 24); i++) {
+    const s = document.createElement('span');
+    s.className = 'hf';
+    s.textContent = chars[i % chars.length];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = (7 + Math.random() * 10) + 's';
+    s.style.animationDelay = (Math.random() * 12) + 's';
+    s.style.fontSize = (0.85 + Math.random() * 1.1) + 'rem';
+    hb.appendChild(s);
+  }
+ 
+  // შენი მოთხოვნილი ფრაზები და შესაბამისი გიფები
+  const noGifs = [
+    { gif: 'https://media.giphy.com/media/d2lcHJTG5Tscg/giphy.gif',       msg: "Are you sure?" },
+    { gif: 'https://media.giphy.com/media/Sdj0vMNMiKzFC/giphy.gif',       msg: "Really sure??" },
+    { gif: 'https://media.giphy.com/media/OPU6wzx8JrHna/giphy.gif',       msg: "Think again!" },
+    { gif: 'https://media.giphy.com/media/3oEdv0ojDeGSiMqZqo/giphy.gif',  msg: "Last chance!" },
+    { gif: 'https://media.giphy.com/media/ISOckXUybVfQ4/giphy.gif',       msg: "Surely not?" },
+    { gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ4bm9oZ3R3ejRxcW9qZzR3eXNqZzR3eXNqZzR3eXNqZzR3eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif', msg: "You're breaking my heart ;(" },
+    { gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmZueGZ4bm9oZ3R3ejRxcW9qZzR3eXNqZzR3eXNqZzR3eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/KztT2c4u8mYYUiMKdJ/giphy.gif', msg: "I'm gonna cry..." },
+    { gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmZueGZ4bm9oZ3R3ejRxcW9qZzR3eXNqZzR3eXNqZzR3eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/KztT2c4u8mYYUiMKdJ/giphy.gif', msg: "Just click Yes!" },
+    { gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmZueGZ4bm9oZ3R3ejRxcW9qZzR3eXNqZzR3eXNqZzR3eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/KztT2c4u8mYYUiMKdJ/giphy.gif', msg: "PLEASEEE" }
+  ];
+ 
+  let noCount = 0;
+  const btnYes = document.getElementById('btnYes');
+  const btnNo  = document.getElementById('btnNo');
+  const baseFontSize = parseFloat(getComputedStyle(btnYes).fontSize);
+ 
+  function onNo() {
+    // თუ ფრაზები დამთავრდა, ბოლო ფრაზას გაიმეორებს
+    const index = Math.min(noCount, noGifs.length - 1);
+    const item = noGifs[index];
+    
+    document.getElementById('noGif').src = item.gif;
+    document.getElementById('noMsg').textContent = item.msg;
+    document.getElementById('noModal').classList.add('show');
+    noCount++;
+ 
+    // Grow YES — cap so it doesn't overflow card
+    const vw = window.innerWidth;
+    const maxFs = Math.min(vw * 0.085, 48);
+    const newFs = Math.min(baseFontSize + noCount * (mobile ? 3 : 4), maxFs);
+    const newPy = Math.min(11 + noCount * 3, 34);
+    const newPx = Math.min(26 + noCount * 8, Math.floor(vw * 0.25));
+    btnYes.style.fontSize = newFs + 'px';
+    btnYes.style.padding  = newPy + 'px ' + newPx + 'px';
+ 
+    // Shrink NO
+    btnNo.style.transform = 'scale(' + Math.max(0.45, 1 - noCount * 0.12) + ')';
+    btnNo.style.opacity   = Math.max(0.3, 1 - noCount * 0.14);
+  }
+ 
+  function closeModal() {
+    document.getElementById('noModal').classList.remove('show');
+  }
+ 
+  function onYes() {
+    const colors = ['#ff6eb4','#e83e70','#c44dff','#ffb347','#6ee7ff','#b5ff6e','#fff176'];
+    for (let i = 0; i < (mobile ? 45 : 70); i++) {
+      const c = document.createElement('div');
+      c.className = 'conf';
+      c.style.setProperty('--dx', (Math.random() * 140 - 70) + 'px');
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.left = (10 + Math.random() * 80) + 'vw';
+      c.style.top  = '-20px';
+      const sz = 6 + Math.random() * 8;
+      c.style.width  = sz + 'px';
+      c.style.height = sz + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDelay    = Math.random() * 0.6 + 's';
+      c.style.animationDuration = (1.8 + Math.random()) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+    document.getElementById('successWrap').classList.add('show');
+  }
+ 
+  // Tap backdrop to close modal
+  document.getElementById('noModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
